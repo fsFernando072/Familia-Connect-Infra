@@ -12,6 +12,17 @@ resource "aws_instance" "this" {
   user_data                   = each.value.user_data
   user_data_replace_on_change = true
 
+  # Containers Docker precisam de hop limit >= 2 para alcançar o IMDS e obter
+  # a IAM Role da instância (ex.: o plugin Athena do Grafana).
+  dynamic "metadata_options" {
+    for_each = try(each.value.metadata_hop_limit, null) == null ? [] : [each.value.metadata_hop_limit]
+    content {
+      http_endpoint               = "enabled"
+      http_tokens                 = "optional"
+      http_put_response_hop_limit = metadata_options.value
+    }
+  }
+
   tags = {
     Name = each.value.name_tag
   }

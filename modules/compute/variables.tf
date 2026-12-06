@@ -17,5 +17,6 @@ variable "instances" {
     name_tag             = string
     associate_eip        = bool
     private_ip           = optional(string)
+    metadata_hop_limit   = optional(number)
   }))
 }

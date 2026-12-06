@@ -1,0 +1,108 @@
+#!/bin/bash
+# =====================================================================
+# EC2 Grafana — dashboard analítica do Família Connect
+#   Sobe o Grafana em Docker (porta 3000) já com dois datasources
+#   provisionados:
+#     - MySQL  -> banco da aplicação (entrega/familia/endereco): a OFERTA
+#                 (cestas distribuídas) e a meta de ${meta_cestas}/mês
+#     - Athena -> camada GOLD (contexto/sazonalidade/território): a DEMANDA
+#   A autenticação do Athena usa a IAM Role da própria instância (LabRole),
+#   sem chave de acesso.
+# =====================================================================
+set -euxo pipefail
+
+# ------------------------------------------------------------------ Docker
+if ! command -v docker >/dev/null 2>&1; then
+  if command -v dnf >/dev/null 2>&1; then
+    dnf install -y docker
+  elif command -v yum >/dev/null 2>&1; then
+    yum install -y docker
+  else
+    apt-get update -y && apt-get install -y docker.io
+  fi
+fi
+systemctl enable --now docker
+
+# ------------------------------------------------------- Provisionamento
+mkdir -p /opt/grafana/provisioning/datasources \
+         /opt/grafana/provisioning/dashboards/json \
+         /opt/grafana/data
+chmod -R 777 /opt/grafana/data
+
+cat > /opt/grafana/provisioning/datasources/datasources.yml <<'YAML'
+apiVersion: 1
+
+datasources:
+  # ---------- OFERTA: banco da aplicação (cestas distribuídas) ----------
+  - name: FamiliaConnect-MySQL
+    uid: fc_mysql
+    type: mysql
+    access: proxy
+    url: "${db_host}:3306"
+    database: "${db_name}"
+    user: "${db_username}"
+    secureJsonData:
+      password: "${db_password}"
+    jsonData:
+      maxOpenConns: 10
+      maxIdleConns: 2
+      connMaxLifetime: 14400
+    isDefault: true
+    editable: true
+
+  # ---------- DEMANDA: camada gold via Athena ----------
+  - name: FamiliaConnect-Gold-Athena
+    uid: fc_gold
+    type: grafana-athena-datasource
+    access: proxy
+    jsonData:
+      authType: default            # usa a IAM Role da instância (LabRole)
+      defaultRegion: "${aws_region}"
+      catalog: AwsDataCatalog
+      database: "${gold_database}"
+      workgroup: "${athena_workgroup}"
+      outputLocation: "${athena_output_location}"
+    editable: true
+YAML
+
+# Provider de dashboards (carrega os JSON da pasta abaixo no boot)
+cat > /opt/grafana/provisioning/dashboards/dashboards.yml <<'YAML'
+apiVersion: 1
+
+providers:
+  - name: familia-connect
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    editable: true
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: false
+YAML
+
+# Dashboard provisionada: baixada do S3 (fora do user_data, que tem limite de 16 KB).
+# Usa a IAM Role da instância (LabRole). awscli instalado se necessário.
+if ! command -v aws >/dev/null 2>&1; then
+  apt-get install -y awscli || (apt-get update -y && apt-get install -y awscli) || true
+fi
+for i in $(seq 1 10); do
+  aws s3 cp "s3://${gold_bucket}/grafana/familia-connect.json" \
+    /opt/grafana/provisioning/dashboards/json/familia-connect.json --region "${aws_region}" && break
+  echo "tentando baixar dashboard do S3 ($i)..."; sleep 10
+done
+
+# -------------------------------------------------------------- Container
+docker rm -f grafana >/dev/null 2>&1 || true
+docker run -d --name grafana --restart unless-stopped \
+  -p 3000:3000 \
+  -e "GF_SECURITY_ADMIN_USER=admin" \
+  -e "GF_SECURITY_ADMIN_PASSWORD=${grafana_admin_password}" \
+  -e "GF_INSTALL_PLUGINS=grafana-athena-datasource" \
+  -e "GF_USERS_DEFAULT_THEME=light" \
+  -e "GF_ANALYTICS_REPORTING_ENABLED=false" \
+  -e "GF_ANALYTICS_CHECK_FOR_UPDATES=false" \
+  -v /opt/grafana/provisioning:/etc/grafana/provisioning \
+  -v /opt/grafana/data:/var/lib/grafana \
+  grafana/grafana-oss:latest

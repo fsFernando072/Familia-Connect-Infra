@@ -1,0 +1,683 @@
+{
+  "uid": "familia-connect-cestas",
+  "title": "Família Connect — Cestas: oferta × demanda",
+  "tags": [
+    "familia-connect",
+    "cifa",
+    "cestas"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "time": {
+    "from": "now-5y",
+    "to": "now"
+  },
+  "refresh": "",
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cestas distribuídas (total)",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Famílias atendidas",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT f.id) AS familias FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Famílias cadastradas",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS familias FROM familia"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "% famílias prioritárias",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT ROUND(100 * AVG(possui_prioridade), 1) AS pct FROM familia"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "OFERTA — cestas distribuídas por mês × meta (100/mês)",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Meta (100/mês)"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT STR_TO_DATE(CONCAT(DATE_FORMAT(e.data_entrega, '%Y-%m'), '-01'), '%Y-%m-%d') AS time, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS 'Cestas distribuídas', 100 AS 'Meta (100/mês)' FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "barchart",
+      "title": "DEMANDA — índice sazonal por mês (gold · >1 = acima da média)",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "fc_gold"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "mes",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 1,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT mes, indice_sazonal, classificacao FROM kpi_sazonalidade ORDER BY mes"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "piechart",
+      "title": "OFERTA — itens distribuídos por categoria",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "pieType": "donut",
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "values": [
+            "value"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT c.nome AS categoria, COUNT(*) AS itens FROM entrega e JOIN produto pr ON pr.id = e.produto_id JOIN categoria c ON c.id = pr.categoria_id GROUP BY c.nome ORDER BY itens DESC"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "OFERTA — cestas por distrito (endereço das famílias)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "continuous-BlPu"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "distrito",
+        "orientation": "horizontal",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT en.bairro AS distrito, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id JOIN endereco en ON en.id = f.endereco_id GROUP BY en.bairro ORDER BY cestas DESC"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "DEMANDA — público-alvo da cesta por mês em SP (gold · CadÚnico)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "fc_gold"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 0,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT date_parse(concat(cast(ano as varchar), '-', lpad(cast(mes as varchar), 2, '0'), '-01'), '%Y-%m-%d') AS time, sum(publico_alvo_cesta) AS \"Público-alvo (famílias)\" FROM fato_contexto_mensal WHERE municipio_foco = true GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "DEMANDA — famílias no Bolsa Família por distrito (gold · top 15)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "fc_gold"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "distrito",
+        "orientation": "horizontal",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 1,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT distrito, familias_bolsa_familia FROM fato_territorio WHERE ano = (SELECT max(ano) FROM fato_territorio) ORDER BY familias_bolsa_familia DESC LIMIT 15"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "Como ler — oferta × demanda por local",
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Pergunta:** o CIFA consegue atender a meta/demanda de cesta básica, e chega aos **locais (distritos) de maior necessidade**?\n\n- **OFERTA (MySQL):** cestas distribuídas por mês vs **meta de 100/mês**, e por distrito.\n- **DEMANDA por local (gold/Athena):** famílias no Bolsa Família por distrito = onde a necessidade se concentra.\n- **Resposta (tabela abaixo):** cruza demanda × cestas entregues por distrito. Distrito de **alta demanda com zero/poucas cestas = local prioritário NÃO atendido**."
+      }
+    },
+    {
+      "id": 30,
+      "type": "table",
+      "title": "Atende nos locais prioritários? — demanda (Bolsa Família) × cestas entregues por distrito",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "distrito",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "familias_bolsa_familia": "demanda_familias_bolsa_familia",
+              "cestas": "cestas_entregues"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cestas_entregues"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "green",
+                      "value": 3
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "demanda_familias_bolsa_familia",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 1,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT distrito, familias_bolsa_familia FROM fato_territorio WHERE ano = (SELECT max(ano) FROM fato_territorio)"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT UPPER(en.bairro) AS distrito, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id=e.pessoa_id JOIN familia f ON f.id=p.familia_id JOIN endereco en ON en.id=f.endereco_id GROUP BY UPPER(en.bairro)"
+        }
+      ]
+    }
+  ]
+}
