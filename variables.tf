@@ -91,6 +91,24 @@ variable "s3_gold_bucket_name" {
   default = "familia-connect-gold-g02"
 }
 
+variable "gold_municipio_foco" {
+  type        = string
+  default     = "355030"
+  description = "Codigo IBGE (6 digitos, como vem do CadUnico/misocial) do municipio da curva de sazonalidade do gold. 355030 = Sao Paulo/SP"
+}
+
+variable "gold_meta_cestas" {
+  type        = number
+  default     = 100
+  description = "Meta mensal de cestas basicas do CIFA; vira a linha de referencia no gold/kpi_sazonalidade"
+}
+
+variable "grafana_ingress_cidrs" {
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+  description = "CIDRs liberados a acessar a dashboard Grafana (porta 3000). Restrinja ao seu IP para mais seguranca."
+}
+
 variable "alert_emails" {
   type = list(string)
   default = [

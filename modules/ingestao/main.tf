@@ -32,7 +32,7 @@ resource "aws_lambda_function" "ingestao" {
     variables = {
       BUCKET_NAME = var.bucket_name
       ANO_INICIAL = tostring(var.ano_inicial)
-      ANO_FINAL = var.ano_final == null ? "" : tostring(var.ano_final)
+      ANO_FINAL   = var.ano_final == null ? "" : tostring(var.ano_final)
     }
   }
 

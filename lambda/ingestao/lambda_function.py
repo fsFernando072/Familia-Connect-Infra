@@ -40,7 +40,7 @@ PAGINA_SP_URL = os.environ.get(
 
 # Base 1: o filtro de ano fica no final da URL (fq=anomes_s:ANO*)
 URL_BASE1 = (
-    "https://aplicacoes.mds.gov.br/sagi/servicos/misocial/"
+    "https://dadosabertos.mds.gov.br/misocial/"
     "?fl=codigo_ibge%2Canomes_s%20cadun_qtd_familias_atualizadas_i"
     "%20cadun_qtd_familias_atualizadas_pobreza_pbf_i"
     "%20cadun_qtd_familias_atualizadas_baixa_renda_i"
