@@ -227,6 +227,17 @@ variable "processar_carteirinhas_image" {
   description = "Imagem Docker Hub do serviço processar-carteirinhas, executado nas EC2 de back"
 }
 
+variable "mail_username" { 
+  type = string
+  description = "E-mail do remetente usado pelo backend para enviar e-mails (MAIL_USERNAME)" 
+}
+
+variable "mail_password" {
+  type      = string
+  sensitive = true
+  description = "Senha do remetente usado pelo backend para enviar e-mails (MAIL_PASSWORD)"
+}
+
 
 # ---------------------------------------------------------------------
 # SFTP restrito (roteiro-sftp-linux)

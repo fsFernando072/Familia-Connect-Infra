@@ -218,6 +218,16 @@ resource "aws_network_acl_rule" "public_in_22" {
   from_port      = 22
   to_port        = 22
 }
+resource "aws_network_acl_rule" "public_in_smtp_587" {
+  network_acl_id = aws_network_acl.public.id
+  rule_number    = 130
+  egress         = false
+  protocol       = "6"
+  rule_action    = "allow"
+  cidr_block     = var.vpc_cidr
+  from_port      = 587
+  to_port        = 587
+}
 resource "aws_network_acl_rule" "public_in_ephemeral" {
   network_acl_id = aws_network_acl.public.id
   rule_number    = 120

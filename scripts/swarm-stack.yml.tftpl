@@ -50,6 +50,15 @@ services:
       RABBITMQ_QUEUE_RESPOSTA: "${rabbitmq_queue_resposta}"
       RABBITMQ_ROUTING_RESPOSTA: "${rabbitmq_routing_resposta}"
 
+      MAIL_HOST: "smtp.gmail.com"
+      MAIL_PORT: "587"
+      MAIL_USERNAME: "${mail_username}"
+      MAIL_PASSWORD: "${mail_password}"
+      MAIL_SMTP_AUTH: "true"
+      MAIL_SMTP_STARTTLS: "true"
+      MAIL_FROM: "${mail_username}"
+      RESET_SENHA_URL_FRONT: http://__FRONT_ALB_DNS__/redefinir-senha
+
       SPRING_RABBITMQ_USERNAME: "${rabbitmq_username}"
       SPRING_RABBITMQ_PASSWORD: "${rabbitmq_password}"
       SPRING_RABBITMQ_HOST: "rabbitmq"

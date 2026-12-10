@@ -57,6 +57,9 @@ rabbitmq_exchange = "sua.exchange"
 rabbitmq_binding = "sua.binding"
 
 processar_carteirinhas_image = "seu-usuario/familia-connect:latest"
+mail_username	= "familiaconnect.cifa.noreply@gmail.com"
+mail_password = "familiaconnect2026"
+
 
 # Grafana: o mesmo grafana_api_token é entregue ao backend e ao Grafana
 grafana_api_token      = "TROQUE_POR_UM_SEGREDO_LONGO_E_ALEATORIO"
