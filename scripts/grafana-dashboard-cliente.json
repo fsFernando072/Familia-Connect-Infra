@@ -1,0 +1,874 @@
+{
+  "uid": "familia-connect-cliente",
+  "title": "CIFA — Conseguimos atender a demanda de cestas?",
+  "tags": [
+    "familia-connect",
+    "cifa",
+    "cliente"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "time": {
+    "from": "now-2y",
+    "to": "now"
+  },
+  "refresh": "",
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cestas entregues neste mês",
+      "description": "Mês em andamento (parcial).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id WHERE e.data_entrega >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Último mês fechado: % da meta",
+      "description": "Cestas entregues no mês anterior ÷ meta de 100.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) / 100 AS pct FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id WHERE e.data_entrega >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 1 MONTH) AND e.data_entrega < DATE_FORMAT(CURDATE(), '%Y-%m-01')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.8
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Meses com meta batida (últimos 12)",
+      "description": "Quantos dos últimos 12 meses fechados chegaram a 100 cestas.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT COALESCE(SUM(cestas >= 100), 0) AS meses FROM (SELECT DATE_FORMAT(e.data_entrega, '%Y-%m') AS m, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id WHERE e.data_entrega >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 12 MONTH) AND e.data_entrega < DATE_FORMAT(CURDATE(), '%Y-%m-01') GROUP BY m) t"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 6
+              },
+              {
+                "color": "green",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Próximo mês",
+      "description": "Época de demanda prevista para o próximo mês (sazonalidade do CadÚnico).",
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "fc_gold"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 1,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT classificacao FROM kpi_sazonalidade WHERE mes = month(date_add('month', 1, current_date))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "pico": {
+                  "text": "Pico de demanda",
+                  "color": "red",
+                  "index": 0
+                },
+                "normal": {
+                  "text": "Demanda normal",
+                  "color": "yellow",
+                  "index": 1
+                },
+                "vale": {
+                  "text": "Demanda abaixo da média",
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^classificacao$/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Em cada época do ano, entregamos o necessário?",
+      "description": "Barras: média de cestas entregues em cada mês do calendário × necessidade estimada (meta 100 ajustada pelo índice sazonal da demanda).",
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 14,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 1,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT mes, element_at(ARRAY['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], mes) AS mes_nome, CAST(round(meta_cestas_mes * indice_sazonal) AS integer) AS necessidade_estimada, classificacao FROM kpi_sazonalidade ORDER BY mes"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT mes, ROUND(AVG(cestas)) AS cestas_media FROM (SELECT YEAR(e.data_entrega) AS ano, MONTH(e.data_entrega) AS mes, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id GROUP BY 1, 2) t GROUP BY mes ORDER BY mes"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "mes",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "cobertura",
+            "binary": {
+              "left": "cestas_media",
+              "operator": "/",
+              "right": "necessidade_estimada"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "mes",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "mes": true,
+              "classificacao": true,
+              "cobertura": true
+            },
+            "renameByName": {
+              "cestas_media": "Cestas entregues (média)",
+              "necessidade_estimada": "Necessidade estimada"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Necessidade estimada"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cestas entregues (média)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "mes_nome",
+        "orientation": "vertical",
+        "groupWidth": 0.75,
+        "barWidth": 0.9,
+        "showValue": "never",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Calendário de atendimento",
+      "description": "Cobertura = cestas entregues (média do mês) ÷ necessidade estimada. Verde ≥ 100%, laranja 80–99%, vermelho < 80%.",
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 10,
+        "x": 14,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 1,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT mes, element_at(ARRAY['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], mes) AS mes_nome, CAST(round(meta_cestas_mes * indice_sazonal) AS integer) AS necessidade_estimada, classificacao FROM kpi_sazonalidade ORDER BY mes"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT mes, ROUND(AVG(cestas)) AS cestas_media FROM (SELECT YEAR(e.data_entrega) AS ano, MONTH(e.data_entrega) AS mes, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id GROUP BY 1, 2) t GROUP BY mes ORDER BY mes"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "mes",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "cobertura",
+            "binary": {
+              "left": "cestas_media",
+              "operator": "/",
+              "right": "necessidade_estimada"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "mes",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "mes": true
+            },
+            "indexByName": {
+              "mes_nome": 0,
+              "classificacao": 1,
+              "necessidade_estimada": 2,
+              "cestas_media": 3,
+              "cobertura": 4
+            },
+            "renameByName": {
+              "mes_nome": "Mês",
+              "classificacao": "Época",
+              "necessidade_estimada": "Necessidade",
+              "cestas_media": "Entregues (média)",
+              "cobertura": "Cobertura"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cobertura"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.8
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Época"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "pico": {
+                        "text": "Pico de demanda",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "normal": {
+                        "text": "Demanda normal",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "vale": {
+                        "text": "Demanda abaixo da média",
+                        "color": "green",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Histórico: cestas entregues por mês × meta",
+      "description": "Cada barra é um mês real; a linha vermelha é a meta de 100 cestas/mês.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "fc_mysql"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT STR_TO_DATE(CONCAT(DATE_FORMAT(e.data_entrega, '%Y-%m'), '-01'), '%Y-%m-%d') AS time, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS 'Cestas entregues', 100 AS 'Meta (100/mês)' FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id WHERE $__timeFilter(e.data_entrega) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Meta (100/mês)"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Estamos chegando aos distritos que mais precisam?",
+      "description": "Os 10 distritos com mais famílias no Bolsa Família (último ano) e quantas cestas o CIFA entregou a famílias de cada um.",
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "fc_gold"
+          },
+          "format": 1,
+          "connectionArgs": {
+            "catalog": "__default",
+            "database": "__default",
+            "region": "__default",
+            "resultReuseEnabled": false,
+            "resultReuseMaxAgeInMinutes": 60
+          },
+          "rawSQL": "SELECT distrito, familias_bolsa_familia FROM fato_territorio WHERE ano = (SELECT max(ano) FROM fato_territorio)"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "mysql",
+            "uid": "fc_mysql"
+          },
+          "format": "table",
+          "rawSql": "SELECT UPPER(en.bairro) AS distrito, COUNT(DISTINCT CONCAT(f.id,'-',e.data_entrega)) AS cestas FROM entrega e JOIN pessoa p ON p.id = e.pessoa_id JOIN familia f ON f.id = p.familia_id JOIN endereco en ON en.id = f.endereco_id GROUP BY UPPER(en.bairro)"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "distrito",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "exclude",
+            "match": "any",
+            "filters": [
+              {
+                "fieldName": "familias_bolsa_familia",
+                "config": {
+                  "id": "isNull",
+                  "options": {}
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "familias_bolsa_familia",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "distrito": "Distrito",
+              "familias_bolsa_familia": "Famílias no Bolsa Família",
+              "cestas": "Cestas entregues pelo CIFA"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cestas entregues pelo CIFA"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "0"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "green",
+                      "value": 3
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 9,
+      "type": "text",
+      "title": "Como ler",
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Pergunta:** dependendo da época do ano, o CIFA consegue atender a demanda de cesta básica?\n\n- **Necessidade estimada** = meta de 100 cestas/mês ajustada pela sazonalidade da demanda (CadÚnico). Em meses de pico ela sobe; em meses de vale, desce.\n- **Cobertura ≥ 100%** (verde): naquela época o CIFA entrega o suficiente. **Abaixo de 80%** (vermelho): época em que falta cesta — vale reforçar estoque e arrecadação antes dela.\n- A tabela de distritos mostra se as entregas chegam onde a necessidade é maior. Distrito vermelho = muita demanda e nenhuma entrega."
+      }
+    }
+  ]
+}

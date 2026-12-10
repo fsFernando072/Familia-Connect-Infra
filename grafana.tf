@@ -40,9 +40,18 @@ resource "aws_s3_object" "grafana_dashboard" {
   etag   = filemd5("${path.module}/scripts/grafana-dashboard.json")
 }
 
+# Dashboard do CLIENTE (CIFA): "dependendo da época do ano, conseguimos atender a demanda?"
+# Mesma EC2 e mesmos datasources da dash de admin; fica na pasta "Cliente" do Grafana.
+resource "aws_s3_object" "grafana_dashboard_cliente" {
+  bucket = module.storage.bucket_ids["gold"]
+  key    = "grafana/familia-connect-cliente.json"
+  source = "${path.module}/scripts/grafana-dashboard-cliente.json"
+  etag   = filemd5("${path.module}/scripts/grafana-dashboard-cliente.json")
+}
+
 module "compute_grafana" {
   source     = "./modules/compute"
-  depends_on = [module.compute_db, aws_glue_catalog_database.gold, aws_s3_object.grafana_dashboard]
+  depends_on = [module.compute_db, aws_glue_catalog_database.gold, aws_s3_object.grafana_dashboard, aws_s3_object.grafana_dashboard_cliente]
 
   instances = {
     grafana = {
@@ -63,6 +72,11 @@ module "compute_grafana" {
 output "grafana_dash_url" {
   description = "URL da dashboard analítica (admin / var.grafana_admin_password)"
   value       = "http://${module.compute_grafana.public_ips["grafana"]}:3000"
+}
+
+output "grafana_dash_cliente_url" {
+  description = "URL direta da dashboard do cliente (mesma EC2 da dash de admin)"
+  value       = "http://${module.compute_grafana.public_ips["grafana"]}:3000/d/familia-connect-cliente"
 }
 
 output "grafana_dash_public_ip" {

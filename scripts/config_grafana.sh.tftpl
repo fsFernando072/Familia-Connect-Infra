@@ -25,7 +25,8 @@ systemctl enable --now docker
 
 # ------------------------------------------------------- Provisionamento
 mkdir -p /opt/grafana/provisioning/datasources \
-         /opt/grafana/provisioning/dashboards/json \
+         /opt/grafana/provisioning/dashboards/json/Admin \
+         /opt/grafana/provisioning/dashboards/json/Cliente \
          /opt/grafana/data
 chmod -R 777 /opt/grafana/data
 
@@ -79,7 +80,7 @@ providers:
     allowUiUpdates: true
     options:
       path: /etc/grafana/provisioning/dashboards/json
-      foldersFromFilesStructure: false
+      foldersFromFilesStructure: true   # subpastas Admin/ e Cliente/ viram pastas no Grafana
 YAML
 
 # Dashboard provisionada: baixada do S3 (fora do user_data, que tem limite de 16 KB).
@@ -87,11 +88,15 @@ YAML
 if ! command -v aws >/dev/null 2>&1; then
   apt-get install -y awscli || (apt-get update -y && apt-get install -y awscli) || true
 fi
-for i in $(seq 1 10); do
-  aws s3 cp "s3://${gold_bucket}/grafana/familia-connect.json" \
-    /opt/grafana/provisioning/dashboards/json/familia-connect.json --region "${aws_region}" && break
-  echo "tentando baixar dashboard do S3 ($i)..."; sleep 10
-done
+baixar_dash() {  # $1 = arquivo no S3 (grafana/...), $2 = destino local
+  for i in $(seq 1 10); do
+    aws s3 cp "s3://${gold_bucket}/grafana/$1" "$2" --region "${aws_region}" && return 0
+    echo "tentando baixar $1 do S3 ($i)..."; sleep 10
+  done
+  echo "AVISO: nao foi possivel baixar $1"
+}
+baixar_dash familia-connect.json         /opt/grafana/provisioning/dashboards/json/Admin/familia-connect.json
+baixar_dash familia-connect-cliente.json /opt/grafana/provisioning/dashboards/json/Cliente/familia-connect-cliente.json
 
 # -------------------------------------------------------------- Container
 docker rm -f grafana >/dev/null 2>&1 || true
